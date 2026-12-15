@@ -4,8 +4,25 @@
 const KEY = "squadhq.v4", SKEY = "squadhq.session";
 const ROLES = ["Batsman", "Wicket-Keeper", "All-Rounder", "Bowler"];
 const GROUPS = [["Batters", ["Batsman", "Wicket-Keeper"]], ["All Rounders", ["All-Rounder"]], ["Bowlers", ["Bowler"]]];
-const BAT_TENNIS = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="10.7" y="1" width="2.6" height="6.5" rx="1.2" fill="#5a3a1e"/><path d="M8.2 8.6C8.2 7.3 9.2 6.6 12 6.6s3.8.7 3.8 2V19c0 1.7-1.2 2.6-3.8 2.6S8.2 20.7 8.2 19z" fill="#e8c27f" stroke="#b9873f" stroke-width=".8"/><path d="M12 9v9" stroke="#c99a52" stroke-width=".7"/></g><circle cx="19" cy="5" r="4.4" fill="#d4e40f" stroke="#9aa800" stroke-width=".6"/><path d="M15.5 2.9c1.5 1.3 1.5 3.9 0 5.2M22.5 2.9c-1.5 1.3-1.5 3.9 0 5.2" fill="none" stroke="#fff" stroke-width="1"/></svg>`;
-const ROLE_ICON = { "Batsman": BAT_TENNIS, "Wicket-Keeper": "🧤", "All-Rounder": "⭐", "Bowler": "🎯" };
+const SVG = (w, body) => `<svg class="ico" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+// cricket bat (handle + willow blade), tilted
+const BAT_G = (tf) => `<g transform="${tf}"><rect x="10.8" y="0.6" width="2.4" height="7" rx="1.1" fill="#2f2a26"/><path d="M10.8 3h2.4M10.8 5h2.4" stroke="#8d8d8d" stroke-width=".5"/><path d="M8.6 8.4c0-.8.6-1.2 1.4-1.2h4c.8 0 1.4.4 1.4 1.2v11.6c0 1.2-.8 2-1.8 2h-3.2c-1 0-1.8-.8-1.8-2z" fill="#e9c382" stroke="#a97a35" stroke-width=".8"/><path d="M12 8.5v13" stroke="#c99a52" stroke-width=".6"/></g>`;
+// red leather ball with white seam
+const BALL_G = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#d32f2f" stroke="#8e1b1b" stroke-width=".6"/><path d="M${cx - r * 0.62} ${cy - r * 0.62}Q${cx + r * 0.1} ${cy} ${cx - r * 0.62} ${cy + r * 0.62}M${cx + r * 0.62} ${cy - r * 0.62}Q${cx - r * 0.1} ${cy} ${cx + r * 0.62} ${cy + r * 0.62}" fill="none" stroke="#fff" stroke-width="${r * 0.14}" stroke-dasharray="${r * 0.28} ${r * 0.2}"/>`;
+const ICO_BAT = SVG(24, BAT_G("rotate(-40 12 12)"));
+const ICO_BALL = SVG(24, BALL_G(12, 12, 9));
+const ICO_ALL = SVG(24, BAT_G("translate(-2 0) rotate(-40 12 12)") + BALL_G(18, 18, 5));
+const ICO_GLOVE = SVG(24, `<path d="M6.5 21.5v-5.2L4 12.2c-.5-1 .7-2 1.6-1.3L7.6 12.6V5.4c0-1.3 1.9-1.3 1.9 0V10h.5V3.6c0-1.4 2-1.4 2 0V10h.5V4.2c0-1.3 2-1.3 2 0V10h.5V6.4c0-1.2 1.9-1.2 1.9 0v8.2c0 3-1.2 5-3 6.9z" fill="#e53935" stroke="#8e1b1b" stroke-width=".8" stroke-linejoin="round"/><rect x="6.5" y="19.6" width="9.4" height="3" rx="1" fill="#fff" stroke="#8e1b1b" stroke-width=".8"/>`);
+const LI = (d) => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ACT_ICON = {
+  add: LI('<path d="M12 5v14M5 12h14"/>'),
+  inxi: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#12b76a"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  edit: LI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  arch: LI('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8M10 12h4"/>'),
+  restore: LI('<path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  del: LI('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 001 1h8a1 1 0 001-1l1-12M9 7V4h6v3"/>'),
+};
+const ROLE_ICON = { "Batsman": ICO_BAT, "Wicket-Keeper": ICO_GLOVE, "All-Rounder": ICO_ALL, "Bowler": ICO_BALL };
 const STATES = ["Gujarat", "Maharashtra"];
 const MIN_XI = 11, MAX_XI_LIMIT = 16;
 const MATCH_DATES = ["2026-12-25", "2026-12-26", "2026-12-27"];
@@ -18,7 +35,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 /* ---------- seed ---------- */
 function seed() {
   return {
-    teams: [{ id: "mum", name: "Mumbai Blues", short: "MB", color: "#1a4fd6", owner: "Ronald Richards", purse: 120, captainId: "" }],
+    teams: [{ id: "mum", name: "Mumbai Blues", color: "#1a4fd6", owner: "Ronald Richards", purse: 120, captainId: "" }],
     players: [], fixtures: [],
   };
 }
@@ -28,7 +45,10 @@ let session = JSON.parse(localStorage.getItem(SKEY) || "null") || { teamId: "mum
 // migrate older saved data: country -> state, add playing-squad size and banner photos
 db.teams.forEach((t) => { t.xiSize = t.xiSize || MIN_XI; t.banners = t.banners || []; });
 db.players.forEach((p) => { if (!STATES.includes(p.state)) p.state = STATES.includes(p.country) ? p.country : "Gujarat"; });
-const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); localStorage.setItem(SKEY, JSON.stringify(session)); };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); localStorage.setItem(SKEY, JSON.stringify(session)); }
+  catch (err) { alert("Could not save: browser storage is full. Remove some photos and try again."); }
+};
 const state = { layout: "grid", role: "All", q: "", tab: "Squad" };
 
 /* ---------- helpers ---------- */
@@ -42,6 +62,8 @@ const full = (n) => num(n) + " Credit Points"; // long, for sentences
 const maxXI = (t) => t.xiSize || MIN_XI;
 const match = (...v) => !state.q || v.join(" ").toLowerCase().includes(state.q.toLowerCase());
 
+const mark = (t) => initials(t.name || "?"); // fallback when no logo: initials of the team name
+const crest = (t, extra = "") => t.logo ? `<div class="crest logo ${extra}"><img src="${t.logo}" alt="${esc(t.name)} logo"></div>` : `<div class="crest ${extra}">${esc(mark(t))}</div>`;
 const team = (id) => db.teams.find((t) => t.id === id);
 const cur = () => { if (!team(session.teamId)) session.teamId = db.teams[0]?.id; return team(session.teamId); };
 const isOwner = () => session.role === "Owner";
@@ -55,7 +77,7 @@ const TABS = ["Squad", "Matches", "Archive", "Team"];
 function render() {
   const t = cur();
   document.documentElement.style.setProperty("--team", t.color);
-  $("#teamBox").innerHTML = `<div class="crest">${esc(t.short)}</div><b class="tname">${esc(t.name)}</b>`;
+  $("#teamBox").innerHTML = `${crest(t)}<b class="tname">${esc(t.name)}</b>`;
   const nArch = db.players.filter((p) => p.teamId === t.id && p.archived).length;
   $("#tabs").innerHTML = TABS.map((x) =>
     `<button class="tab ${state.tab === x ? "active" : ""}" data-tab="${x}">${x}${x === "Archive" && nArch ? ` (${nArch})` : ""}</button>`).join("");
@@ -66,7 +88,21 @@ function render() {
   const body = { Squad: squad, Matches: matches, Archive: archive, Team: teamTab }[state.tab](t);
   $("#content").innerHTML = (state.tab === "Squad" ? bannerHTML(t) + overview(t) : "") + `<section>${body}</section>`;
   showBanner();
+  fitNames();
 }
+
+// shrink each player name until "FIRST LAST" fits on one line of its card
+function fitNames() {
+  document.querySelectorAll(".pcard .nm").forEach((el) => {
+    el.style.fontSize = ""; el.style.whiteSpace = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 13) { size -= 0.5; el.style.fontSize = size + "px"; }
+    if (el.scrollWidth > el.clientWidth) { el.style.whiteSpace = "normal"; el.style.fontSize = "16px"; el.style.lineHeight = "1.1"; } // very long name: allow 2 lines
+  });
+}
+let fitRaf = 0;
+window.addEventListener("resize", () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitNames); });
+if (document.fonts) document.fonts.ready.then(fitNames);
 
 function purseBar(t) {
   const s = spent(t.id), pct = Math.min(100, (s / t.purse) * 100);
@@ -75,7 +111,6 @@ function purseBar(t) {
 }
 
 function overview(t) {
-  const up = db.fixtures.filter((f) => f.teamId === t.id && !f.result);
   const sp = spent(t.id), pct = Math.min(100, (sp / t.purse) * 100), xi = xiOf(t.id).length;
   return `<div class="strip">
     <div class="sp"><small>Credit Points left</small>
@@ -83,40 +118,39 @@ function overview(t) {
       <div class="bar"><i style="width:${pct}%" class="${pct > 90 ? "hot" : ""}"></i></div></div>
     <div class="ss"><small>Players</small><div class="big">${squadOf(t.id).length}</div></div>
     <div class="ss"><small>Playing</small><div class="big">${xi}<span>/${maxXI(t)}</span></div></div>
-    <div class="ss"><small>Upcoming</small><div class="big">${up.length}</div></div>
   </div>`;
 }
 
 function teamTab(t) {
   const c = captainOf(t);
   return `<div class="toolbar"><h2 class="sec">Team</h2></div>
-  <div class="tcard" style="--c:${esc(t.color)}"><div class="thead"><div class="crest">${esc(t.short)}</div><div><b>${esc(t.name)}</b><small>${squadOf(t.id).length} players</small></div></div>
+  <div class="tcard" style="--c:${esc(t.color)}"><div class="thead">${crest(t)}<div><b>${esc(t.name)}</b><small>${squadOf(t.id).length} players</small></div></div>
     <div class="kv"><span>Owner</span><b>${esc(t.owner)}</b></div>
     <div class="kv"><span>Captain</span><b>${c ? esc(c.name) : "Not set"}</b></div>
     <div class="kv"><span>Playing squad</span><b>${xiOf(t.id).length}/${maxXI(t)}</b></div>
     <div class="kv"><span>Purse</span><b>${full(t.purse)}</b></div>
     <div class="btns left">${isOwner() ? `<button class="ghost" data-editteam="${t.id}">Edit team</button><button class="ghost" data-banners>Home page photos (${bnPics(t).length}/${MAX_BANNERS})</button>` : ""}
-      <button class="ghost" data-share="png">Share as Image</button><button class="ghost" data-share="pdf">Share as PDF</button></div></div>
+      <button class="primary" data-share="xi">Share Playing XI</button><button class="ghost" data-share="png">Share as Image</button><button class="ghost" data-share="pdf">Share as PDF</button></div></div>
   <div class="foot"><button class="linkbtn" id="resetBtn">Reset all data</button></div>`;
 }
 
 function playerCard(p, t, archived, preview) {
   const acts = preview ? "" : archived
-    ? (isOwner() ? `<button data-restore="${p.id}" title="Restore">↩</button><button data-del="${p.id}" title="Delete forever">🗑</button>` : "")
-    : `<button data-xi="${p.id}" title="${p.xi ? "Remove from" : "Add to"} Playing XI">${p.xi ? "✅" : "➕"}</button>` +
-      (isOwner() ? `<button data-cap="${p.id}" title="Make captain">©</button><button data-edit="${p.id}" title="Edit">✏️</button><button data-arch="${p.id}" title="Archive">📦</button>` : "");
+    ? (isOwner() ? `<button data-restore="${p.id}" title="Restore">${ACT_ICON.restore}</button><button class="bad" data-del="${p.id}" title="Delete forever">${ACT_ICON.del}</button>` : "")
+    : `<button class="${p.xi ? "on" : ""}" data-xi="${p.id}" title="${p.xi ? "Remove from" : "Add to"} Playing XI">${p.xi ? ACT_ICON.inxi : ACT_ICON.add}</button>` +
+      (isOwner() ? `<button data-edit="${p.id}" title="Edit">${ACT_ICON.edit}</button><button data-arch="${p.id}" title="Archive">${ACT_ICON.arch}</button>` : "");
   const parts = p.name.trim().split(/\s+/), first = parts.shift(), last = parts.join(" ");
   const isCap = t.captainId === p.id, hasNo = p.jersey !== "" && p.jersey != null;
-  return `<div class="pcard ${p.xi ? "inxi" : ""}" ${archived || preview ? "" : `data-pid="${p.id}"`}>
+  return `<div class="pcard ${p.xi ? "inxi" : ""}" data-role="${esc(p.role)}" ${archived || preview ? "" : `data-pid="${p.id}"`}>
     ${hasNo ? `<span class="jno" aria-hidden="true">${esc(p.jersey)}</span>` : ""}
     <div class="info">
-      <div class="tags">${isCap ? '<span class="tag cap">© Captain</span>' : ""}${p.xi ? '<span class="tag xi">Playing</span>' : ""}</div>
-      <b>${esc(last || first)}</b>${last ? `<small>${esc(first)}</small>` : ""}
+      <div class="tags"><span class="rolepill">${ROLE_ICON[p.role] || ""} ${esc(p.role)}</span>${isCap ? '<span class="tag cap">Captain</span>' : ""}${p.xi ? '<span class="tag xi">Playing</span>' : ""}</div>
+      <div class="nm" title="${esc(p.name)}">${esc(first)}${last ? ` ${esc(last)}` : ""}</div>
       <div class="meta">${esc(p.state)}${hasNo ? ` · #${esc(p.jersey)}` : ""}</div>
-      <div class="row2"><span class="rolepill">${ROLE_ICON[p.role] || ""} ${esc(p.role)}</span><span class="price" title="Credit Points">${money(p.price)}</span></div>
-      <div class="actions">${acts}</div>
     </div>
-    <div class="photo">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)}">` : esc(initials(p.name))}</div></div>`;
+    <div class="photo">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)}">` : esc(initials(p.name))}</div>
+    ${isCap ? '<span class="capc" title="Captain">C</span>' : ""}<span class="price" title="Credit Points">${money(p.price)}</span>
+    ${acts ? `<div class="actions">${acts}</div>` : ""}</div>`;
 }
 
 function squad(t) {
@@ -135,7 +169,7 @@ function squad(t) {
   }).join("");
   const empty = all.length
     ? `<div class="empty"><b>${state.role === PLAYING ? "No players selected yet" : "No players in this filter"}</b>${state.role === PLAYING ? "Tap ➕ on a player card to add them to the Playing XI." : "Try another role."}</div>`
-    : `<div class="empty big-empty"><div class="eico">${BAT_TENNIS}</div><b>Your squad is empty</b>${isOwner() ? 'Add your first player to start building the team.<br><button class="primary" data-new style="margin-top:16px">Add first player</button>' : "The owner has not added any players yet."}</div>`;
+    : `<div class="empty big-empty"><div class="eico">${ICO_BAT}</div><b>Your squad is empty</b>${isOwner() ? 'Add your first player to start building the team.<br><button class="primary" data-new style="margin-top:16px">Add first player</button>' : "The owner has not added any players yet."}</div>`;
   return head + (body || empty);
 }
 
@@ -241,11 +275,10 @@ function playerForm(p = {}) {
 
 function teamForm(t = {}) {
   const sq = t.id ? squadOf(t.id) : [];
-  let ownerPhoto = t.ownerPhoto || "";
+  let logo = t.logo || "";
   openModal(`<h2>Edit Team</h2>
-    <div class="upl"><div class="photo lg" id="opv"></div><div><b>Owner photo</b><br><button type="button" class="ghost sm" id="opick">Add photo</button> <button type="button" class="ghost sm" id="orm">Remove</button></div><input type="file" accept="image/*" id="ofile" hidden></div>
+    <div class="upl"><div class="crest logo big" id="opv"></div><div><b>Team logo</b><br><button type="button" class="ghost sm" id="opick">Add logo</button> <button type="button" class="ghost sm" id="orm">Remove</button><small class="hint">Square PNG with transparent background works best.</small></div><input type="file" accept="image/*" id="ofile" hidden></div>
     <label class="field">Team name<input name="name" required maxlength="40" value="${esc(t.name)}"></label>
-    <label class="field">Short code (2-4 letters)<input name="short" required maxlength="4" value="${esc(t.short)}"></label>
     <label class="field">Owner<input name="owner" required maxlength="60" value="${esc(t.owner)}"></label>
     <label class="field">Purse (Credit Points)<input name="purse" type="number" min="1" step="1" required value="${t.purse ?? 120}"></label>
     <label class="field">Playing squad size (${MIN_XI}–${MAX_XI_LIMIT})<input name="xisize" type="number" min="${MIN_XI}" max="${MAX_XI_LIMIT}" step="1" required value="${maxXI(t)}"></label>
@@ -258,20 +291,21 @@ function teamForm(t = {}) {
       const xiSize = parseInt(fd.get("xisize"), 10);
       if (!(xiSize >= MIN_XI && xiSize <= MAX_XI_LIMIT)) { alert(`Playing squad size must be between ${MIN_XI} and ${MAX_XI_LIMIT}.`); return false; }
       if (t.id && xiSize < xiOf(t.id).length) { alert(`${xiOf(t.id).length} players are already in the playing squad. Remove some first.`); return false; }
-      const data = { name: fd.get("name").trim(), short: fd.get("short").trim().toUpperCase(), owner: fd.get("owner").trim(), purse, xiSize, color: fd.get("color") };
-      Object.assign(team(t.id), data, { captainId: fd.get("cap") || "", ownerPhoto });
+      const data = { name: fd.get("name").trim(), owner: fd.get("owner").trim(), purse, xiSize, color: fd.get("color") };
+      Object.assign(team(t.id), data, { captainId: fd.get("cap") || "", logo });
+      delete team(t.id).ownerPhoto; delete team(t.id).short;
     });
-  const show = () => { $("#opv").innerHTML = ownerPhoto ? `<img src="${ownerPhoto}" alt="">` : esc(initials($("#modal [name=owner]").value || t.owner || "O")); $("#orm").hidden = !ownerPhoto; };
+  const show = () => { $("#opv").innerHTML = logo ? `<img src="${logo}" alt="">` : esc(mark({ name: $("#modal [name=name]").value || t.name })); $("#opv").classList.toggle("logo", !!logo); $("#orm").hidden = !logo; };
   $("#opick").onclick = () => $("#ofile").click();
-  $("#orm").onclick = () => { ownerPhoto = ""; $("#ofile").value = ""; show(); };
+  $("#orm").onclick = () => { logo = ""; $("#ofile").value = ""; show(); };
   $("#ofile").onchange = (e) => {
     const file = e.target.files[0]; if (!file) return;
     const img = new Image();
     img.onload = () => { // downscale to keep localStorage small
-      const k = 240 / Math.max(img.width, img.height, 240), cv = document.createElement("canvas");
+      const k = 256 / Math.max(img.width, img.height, 256), cv = document.createElement("canvas");
       cv.width = img.width * k; cv.height = img.height * k;
       cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-      ownerPhoto = cv.toDataURL("image/jpeg", 0.8); URL.revokeObjectURL(img.src); show();
+      logo = cv.toDataURL("image/png"); URL.revokeObjectURL(img.src); show();
     };
     img.src = URL.createObjectURL(file);
   };
@@ -392,8 +426,75 @@ function jpegToPdf(dataUrl, w, h) {
   return new Blob(parts, { type: "application/pdf" });
 }
 
+const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+const svgUrl = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+
+// "Probable XI" poster: blue background, 3 photo cards per row, small first name + bold surname
+async function drawXISheet(t) {
+  const players = xiOf(t.id), W = 1080, pad = 60, gap = 36, cols = 3;
+  const cw = (W - pad * 2 - gap * (cols - 1)) / cols, ph = 250, rowH = ph + 124, head = 310;
+  const rows = Math.ceil(players.length / cols), H = head + rows * rowH + 70;
+  const [photos, icons, logoImg] = await Promise.all([
+    Promise.all(players.map((p) => (p.photo ? loadImg(p.photo) : null))),
+    Promise.all(ROLES.map((r) => loadImg(svgUrl(ROLE_ICON[r])))),
+    t.logo ? loadImg(t.logo) : null,
+  ]);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const c = cv.getContext("2d"), F = "-apple-system, 'Segoe UI', Roboto, Arial, sans-serif", OR = "#ff5a36";
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  const fit = (txt, maxW, size, wt) => { let s = size; do { c.font = `${wt} ${s}px ${F}`; s -= 2; } while (c.measureText(txt).width > maxW && s > 12); };
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2e9bf8"); g.addColorStop(1, "#1a6fd0");
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // header
+  c.fillStyle = "#fff"; rr(pad, 60, 190, 125, 12); c.fill();
+  c.textBaseline = "alphabetic";
+  if (logoImg) { const k = Math.min(166 / logoImg.width, 101 / logoImg.height); c.drawImage(logoImg, pad + 95 - (logoImg.width * k) / 2, 122.5 - (logoImg.height * k) / 2, logoImg.width * k, logoImg.height * k); }
+  else { c.fillStyle = t.color; rr(pad + 8, 68, 174, 109, 8); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; fit(mark(t), 150, 56, 900); c.fillText(mark(t), pad + 95, 140); }
+  c.textAlign = "left"; const tx = pad + 190 + 34;
+  fit(t.name.toUpperCase(), W - tx - pad, 38, 600); c.fillText(t.name.toUpperCase(), tx, 108);
+  fit("PLAYING XI", W - tx - pad, 92, 900); c.fillText("PLAYING XI", tx, 188);
+  const next = db.fixtures.filter((f) => f.teamId === t.id && !f.result).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const sub = (next ? `VS ${next.opponent} · ${fmtDate(next.date)}` : MATCH_VENUE).toUpperCase();
+  c.font = `700 24px ${F}`; const sw = Math.min(c.measureText(sub).width + 56, W - tx - pad);
+  c.fillStyle = "#e8412c"; rr(tx, 214, sw, 50, 10); c.fill();
+  c.fillStyle = "#fff"; fit(sub, sw - 40, 24, 700); c.fillText(sub, tx + 28, 248);
+  // cards
+  players.forEach((p, i) => {
+    const row = Math.floor(i / cols), inRow = Math.min(cols, players.length - row * cols), col = i % cols;
+    const x = (W - (inRow * cw + (inRow - 1) * gap)) / 2 + col * (cw + gap), y = head + row * rowH;
+    c.fillStyle = OR; rr(x, y, cw, ph, 20); c.fill();
+    c.fillStyle = "#fff"; rr(x + 6, y + 6, cw - 12, ph - 12, 15); c.fill();
+    c.save(); rr(x + 12, y + 12, cw - 24, ph - 24, 10); c.clip();
+    const bw = cw - 24, bh = ph - 24, im = photos[i];
+    if (im) { const k = Math.max(bw / im.width, bh / im.height); c.drawImage(im, x + 12 + (bw - im.width * k) / 2, y + 12, im.width * k, im.height * k); }
+    else {
+      const pg = c.createLinearGradient(0, y, 0, y + ph); pg.addColorStop(0, t.color); pg.addColorStop(1, "#0b1030");
+      c.fillStyle = pg; c.fillRect(x + 12, y + 12, bw, bh);
+      c.fillStyle = "#fff"; c.textAlign = "center"; c.font = `800 72px ${F}`; c.fillText(initials(p.name), x + cw / 2, y + ph / 2 + 25);
+    }
+    c.restore();
+    // role badge (top-right) and captain badge (top-left)
+    c.fillStyle = "#fff"; c.strokeStyle = OR; c.lineWidth = 3;
+    c.beginPath(); c.arc(x + cw - 36, y + 38, 24, 0, Math.PI * 2); c.fill(); c.stroke();
+    const ic = icons[ROLES.indexOf(p.role)]; if (ic) c.drawImage(ic, x + cw - 36 - 16, y + 38 - 16, 32, 32);
+    if (t.captainId === p.id) {
+      c.fillStyle = OR; c.beginPath(); c.arc(x + 36, y + 38, 24, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff"; c.textAlign = "center"; c.font = `800 28px ${F}`; c.fillText("C", x + 36, y + 48);
+    }
+    // name: first name small, surname bold
+    const parts = p.name.trim().split(/\s+/), first = parts.shift(), last = parts.join(" ");
+    c.fillStyle = "#fff"; c.textAlign = "center";
+    if (last) { fit(first.toUpperCase(), cw, 24, 500); c.fillText(first.toUpperCase(), x + cw / 2, y + ph + 36); }
+    const big = (last || first).toUpperCase(); fit(big, cw, 32, 900); c.fillText(big, x + cw / 2, y + ph + 74);
+  });
+  c.textAlign = "center"; c.fillStyle = "#fff"; c.font = `italic 800 34px ${F}`; c.fillText("Squad HQ", W / 2, H - 28);
+  return cv;
+}
+
 async function shareTeam(kind, t) {
-  const cv = drawTeamSheet(t), base = t.name.replace(/[^\w-]+/g, "_") + "-team";
+  if (kind === "xi" && !xiOf(t.id).length) return alert("Select Playing XI players first (tap ➕ on a player card).");
+  const cv = kind === "xi" ? await drawXISheet(t) : drawTeamSheet(t), base = t.name.replace(/[^\w-]+/g, "_") + (kind === "xi" ? "-playing-xi" : "-team");
   const blob = kind === "pdf" ? jpegToPdf(cv.toDataURL("image/jpeg", 0.92), cv.width, cv.height) : await new Promise((r) => cv.toBlob(r, "image/png"));
   const file = new File([blob], `${base}.${kind === "pdf" ? "pdf" : "png"}`, { type: blob.type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -464,7 +565,6 @@ document.addEventListener("click", (e) => {
   if (d.arch) { if (needOwner()) return; const p = P(d.arch); p.archived = true; p.xi = false; if (T.captainId === p.id) T.captainId = ""; save(); return render(); }
   if (d.restore) { if (needOwner()) return; const p = P(d.restore); if (spent(T.id) + p.price > T.purse && !confirm("Restoring exceeds the purse. Continue?")) return; p.archived = false; save(); return render(); }
   if (d.del) { if (needOwner()) return; if (confirm("Delete this player permanently?")) { db.players = db.players.filter((p) => p.id !== d.del); save(); render(); } return; }
-  if (d.cap) { if (needOwner()) return; T.captainId = d.cap; save(); return render(); }
   if (d.xi) {
     const p = P(d.xi);
     if (!p.xi && xiOf(T.id).length >= maxXI(T)) return alert(`Playing squad already has ${maxXI(T)} players. Increase the limit (max ${MAX_XI_LIMIT}) in Edit team.`);
