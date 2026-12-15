@@ -10,6 +10,7 @@ const STATES = ["Gujarat", "Maharashtra"];
 const MIN_XI = 11, MAX_XI_LIMIT = 16;
 const MATCH_DATES = ["2026-12-25", "2026-12-26", "2026-12-27"];
 const MATCH_VENUE = "Umbergaon Stadium";
+const PLAYING = "Playing XI";
 const MAX_BANNERS = 3, BANNER_MS = 3500;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -35,7 +36,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 const fmtDate = (d) => (d ? new Date(d + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
-const money = (n) => (+n).toFixed(2).replace(/\.?0+$/, "") + " Points";
+const num = (n) => (+n).toFixed(2).replace(/\.?0+$/, "").replace(/(\.\d)0$/, "$1"); // 77, 8.5
+const money = (n) => num(n) + " CP"; // short, for pills and rows
+const full = (n) => num(n) + " Credit Points"; // long, for sentences
 const maxXI = (t) => t.xiSize || MIN_XI;
 const match = (...v) => !state.q || v.join(" ").toLowerCase().includes(state.q.toLowerCase());
 
@@ -56,7 +59,7 @@ function render() {
   const nArch = db.players.filter((p) => p.teamId === t.id && p.archived).length;
   $("#tabs").innerHTML = TABS.map((x) =>
     `<button class="tab ${state.tab === x ? "active" : ""}" data-tab="${x}">${x}${x === "Archive" && nArch ? ` (${nArch})` : ""}</button>`).join("");
-  $("#topRight").innerHTML = `<span class="pill" title="Purse remaining">${money(t.purse - spent(t.id))} left</span>
+  $("#topRight").innerHTML = `<span class="pill" title="Credit Points remaining">${money(t.purse - spent(t.id))} left</span>
     <div class="seg" role="group" aria-label="Login as">
       <button data-role-sw="Owner" class="${session.role === "Owner" ? "on" : ""}">Owner</button>
       <button data-role-sw="Captain" class="${session.role === "Captain" ? "on" : ""}">Captain</button></div>`;
@@ -68,15 +71,15 @@ function render() {
 function purseBar(t) {
   const s = spent(t.id), pct = Math.min(100, (s / t.purse) * 100);
   return `<div class="bar"><i style="width:${pct}%" class="${pct > 90 ? "hot" : ""}"></i></div>
-    <small>${money(s)} spent of ${money(t.purse)} · <b>${money(t.purse - s)} left</b></small>`;
+    <small>${num(s)} spent of ${num(t.purse)} Credit Points · <b>${num(t.purse - s)} left</b></small>`;
 }
 
 function overview(t) {
   const up = db.fixtures.filter((f) => f.teamId === t.id && !f.result);
   const sp = spent(t.id), pct = Math.min(100, (sp / t.purse) * 100), xi = xiOf(t.id).length;
   return `<div class="strip">
-    <div class="sp"><small>Purse left</small>
-      <div class="big">${money(t.purse - sp)} <span>of ${money(t.purse)}</span></div>
+    <div class="sp"><small>Credit Points left</small>
+      <div class="big">${num(t.purse - sp)} <span>of ${num(t.purse)}</span></div>
       <div class="bar"><i style="width:${pct}%" class="${pct > 90 ? "hot" : ""}"></i></div></div>
     <div class="ss"><small>Players</small><div class="big">${squadOf(t.id).length}</div></div>
     <div class="ss"><small>Playing</small><div class="big">${xi}<span>/${maxXI(t)}</span></div></div>
@@ -91,8 +94,8 @@ function teamTab(t) {
     <div class="kv"><span>Owner</span><b>${esc(t.owner)}</b></div>
     <div class="kv"><span>Captain</span><b>${c ? esc(c.name) : "Not set"}</b></div>
     <div class="kv"><span>Playing squad</span><b>${xiOf(t.id).length}/${maxXI(t)}</b></div>
-    <div class="kv"><span>Purse</span><b>${money(t.purse)}</b></div>
-    <div class="btns left">${isOwner() ? `<button class="ghost" data-editteam="${t.id}">Edit team</button>` : ""}
+    <div class="kv"><span>Purse</span><b>${full(t.purse)}</b></div>
+    <div class="btns left">${isOwner() ? `<button class="ghost" data-editteam="${t.id}">Edit team</button><button class="ghost" data-banners>Home page photos (${bnPics(t).length}/${MAX_BANNERS})</button>` : ""}
       <button class="ghost" data-share="png">Share as Image</button><button class="ghost" data-share="pdf">Share as PDF</button></div></div>
   <div class="foot"><button class="linkbtn" id="resetBtn">Reset all data</button></div>`;
 }
@@ -110,7 +113,7 @@ function playerCard(p, t, archived, preview) {
       <div class="tags">${isCap ? '<span class="tag cap">© Captain</span>' : ""}${p.xi ? '<span class="tag xi">Playing</span>' : ""}</div>
       <b>${esc(last || first)}</b>${last ? `<small>${esc(first)}</small>` : ""}
       <div class="meta">${esc(p.state)}${hasNo ? ` · #${esc(p.jersey)}` : ""}</div>
-      <div class="row2"><span class="rolepill">${ROLE_ICON[p.role] || ""} ${esc(p.role)}</span><span class="price">${money(p.price)}</span></div>
+      <div class="row2"><span class="rolepill">${ROLE_ICON[p.role] || ""} ${esc(p.role)}</span><span class="price" title="Credit Points">${money(p.price)}</span></div>
       <div class="actions">${acts}</div>
     </div>
     <div class="photo">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)}">` : esc(initials(p.name))}</div></div>`;
@@ -118,9 +121,9 @@ function playerCard(p, t, archived, preview) {
 
 function squad(t) {
   const all = squadOf(t.id);
-  const list = all.filter((p) => (state.role === "All" || p.role === state.role) && match(p.name, p.state, p.role));
+  const list = all.filter((p) => (state.role === "All" || (state.role === PLAYING ? p.xi : p.role === state.role)) && match(p.name, p.state, p.role));
   const head = `<div class="sqhead"><h2 class="sec">Squad <span class="count">${all.length}</span></h2>
-    <div class="rolechips">${["All", ...ROLES].map((r) => `<button class="rchip ${state.role === r ? "on" : ""}" data-rolechip="${r}">${r === "All" ? "All" : ROLE_ICON[r] + " " + r}</button>`).join("")}</div>
+    <div class="rolechips">${["All", ...ROLES, PLAYING].map((r) => `<button class="rchip ${state.role === r ? "on" : ""}" data-rolechip="${r}">${r === "All" ? "All" : r === PLAYING ? `✅ Playing XI <span class="rc">${xiOf(t.id).length}/${maxXI(t)}</span>` : ROLE_ICON[r] + " " + r}</button>`).join("")}</div>
     <div class="right">
       <button class="sq-btn ${state.layout === "list" ? "on" : ""}" data-layout="list" title="List">☰</button>
       <button class="sq-btn ${state.layout === "grid" ? "on" : ""}" data-layout="grid" title="Grid">▦</button>
@@ -131,7 +134,7 @@ function squad(t) {
     return g.length ? `<div class="group"><h2>${label} <span>${g.length}</span></h2><div class="${state.layout}">${g.map((p) => playerCard(p, t)).join("")}</div></div>` : "";
   }).join("");
   const empty = all.length
-    ? `<div class="empty"><b>No players in this filter</b>Try another role.</div>`
+    ? `<div class="empty"><b>${state.role === PLAYING ? "No players selected yet" : "No players in this filter"}</b>${state.role === PLAYING ? "Tap ➕ on a player card to add them to the Playing XI." : "Try another role."}</div>`
     : `<div class="empty big-empty"><div class="eico">${BAT_TENNIS}</div><b>Your squad is empty</b>${isOwner() ? 'Add your first player to start building the team.<br><button class="primary" data-new style="margin-top:16px">Add first player</button>' : "The owner has not added any players yet."}</div>`;
   return head + (body || empty);
 }
@@ -185,7 +188,8 @@ function playerForm(p = {}) {
   const role = p.role || "Batsman";
   openModal(`<h2>${p.id ? "Edit Player" : "Add Player"}</h2>
     <div class="upl"><div class="photo lg" id="pvPhoto"></div>
-      <div><button type="button" class="ghost sm" id="pickPhoto">Add photo</button> <button type="button" class="ghost sm" id="rmPhoto">Remove</button></div>
+      <div><button type="button" class="ghost sm" id="pickPhoto">Add photo</button> <button type="button" class="ghost sm" id="rmPhoto">Remove</button>
+        <small class="hint">Best: portrait ~400 × 600 px (2:3), face near the top.</small></div>
       <input type="file" accept="image/*" id="photoIn" hidden></div>
     <label class="field">Full name *<input name="name" required maxlength="60" placeholder="e.g. Jasprit Bumrah" value="${esc(p.name)}"></label>
     <div class="two-f">
@@ -194,7 +198,7 @@ function playerForm(p = {}) {
     </div>
     <div class="field">Role *<div class="chips">${ROLES.map((r) =>
       `<label class="chip"><input type="radio" name="role" value="${r}" ${r === role ? "checked" : ""}><span>${ROLE_ICON[r]} ${r}</span></label>`).join("")}</div></div>
-    <label class="field">Points *<input name="price" type="number" min="0" max="${t.purse}" step="0.05" required placeholder="e.g. 8.5" value="${p.price ?? ""}"></label>
+    <label class="field">Credit Points *<input name="price" type="number" min="0" max="${t.purse}" step="0.05" required placeholder="e.g. 8.5" value="${p.price ?? ""}"></label>
     <small class="hint" id="hint"></small>
     <div class="err" id="err" role="alert" hidden></div>`,
   (fd) => {
@@ -202,7 +206,7 @@ function playerForm(p = {}) {
     const name = fd.get("name").trim(), jersey = fd.get("jersey");
     if (!name) return "Please enter the player's name.";
     if (!(price >= 0)) return "Enter a valid price.";
-    if (price > left) return `Not enough purse. You have ${money(left)} left but this player costs ${money(price)}.`;
+    if (price > left) return `Not enough purse. You have ${full(left)} left but this player costs ${full(price)}.`;
     if (jersey !== "" && db.players.some((x) => x.teamId === t.id && x.id !== p.id && !x.archived && String(x.jersey) === String(+jersey)))
       return `Jersey #${+jersey} is already taken in your squad.`;
     const data = { name, state: fd.get("state"), role: fd.get("role"), price, teamId: t.id,
@@ -216,7 +220,7 @@ function playerForm(p = {}) {
     const fd = new FormData(m), price = parseFloat(fd.get("price")) || 0, nm = (fd.get("name") || "").trim();
     $("#pvPhoto").innerHTML = photo ? `<img src="${photo}" alt="">` : esc(nm ? initials(nm) : "?");
     $("#rmPhoto").hidden = !photo;
-    $("#hint").innerHTML = `Purse left: ${money(left)} → after: <b class="${left - price < 0 ? "neg" : "pos2"}">${money(left - price)}</b>`;
+    $("#hint").innerHTML = `Credit Points left: ${num(left)} → after: <b class="${left - price < 0 ? "neg" : "pos2"}">${num(left - price)}</b>`;
   };
   m.oninput = refresh;
   $("#pickPhoto").onclick = () => $("#photoIn").click();
@@ -225,7 +229,7 @@ function playerForm(p = {}) {
     const file = e.target.files[0]; if (!file) return;
     const img = new Image();
     img.onload = () => { // downscale to keep localStorage small
-      const k = 240 / Math.max(img.width, img.height, 240), cv = document.createElement("canvas");
+      const k = 400 / Math.max(img.width, img.height, 400), cv = document.createElement("canvas");
       cv.width = img.width * k; cv.height = img.height * k;
       cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
       photo = cv.toDataURL("image/jpeg", 0.8); URL.revokeObjectURL(img.src); refresh();
@@ -243,13 +247,14 @@ function teamForm(t = {}) {
     <label class="field">Team name<input name="name" required maxlength="40" value="${esc(t.name)}"></label>
     <label class="field">Short code (2-4 letters)<input name="short" required maxlength="4" value="${esc(t.short)}"></label>
     <label class="field">Owner<input name="owner" required maxlength="60" value="${esc(t.owner)}"></label>
-    <label class="field">Purse (Points)<input name="purse" type="number" min="1" max="1000" step="1" required value="${t.purse ?? 120}"></label>
+    <label class="field">Purse (Credit Points)<input name="purse" type="number" min="1" step="1" required value="${t.purse ?? 120}"></label>
     <label class="field">Playing squad size (${MIN_XI}–${MAX_XI_LIMIT})<input name="xisize" type="number" min="${MIN_XI}" max="${MAX_XI_LIMIT}" step="1" required value="${maxXI(t)}"></label>
     <label class="field">Team colour<input name="color" type="color" value="${esc(t.color || "#1a4fd6")}"></label>
     ${`<label class="field">Captain<select name="cap"><option value="">— none —</option>${sq.map((p) => `<option value="${p.id}" ${p.id === t.captainId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>`}`,
     (fd) => {
       const purse = parseFloat(fd.get("purse"));
-      if (t.id && purse < spent(t.id)) { alert(`Purse cannot be lower than the amount already spent (${money(spent(t.id))}).`); return false; }
+      if (!(purse >= 1)) { alert("Purse must be at least 1 Credit Point."); return false; }
+      if (t.id && purse < spent(t.id)) { alert(`Purse cannot be lower than the amount already spent (${full(spent(t.id))}).`); return false; }
       const xiSize = parseInt(fd.get("xisize"), 10);
       if (!(xiSize >= MIN_XI && xiSize <= MAX_XI_LIMIT)) { alert(`Playing squad size must be between ${MIN_XI} and ${MAX_XI_LIMIT}.`); return false; }
       if (t.id && xiSize < xiOf(t.id).length) { alert(`${xiOf(t.id).length} players are already in the playing squad. Remove some first.`); return false; }
@@ -280,7 +285,7 @@ let bnIdx = 0, bnTimer = null;
 function bannerHTML(t) {
   const pics = bnPics(t);
   const manage = isOwner() ? `<button class="ghost sm bn-manage" data-banners>${pics.length ? "Edit photos" : "Add photos"} (${pics.length}/${MAX_BANNERS})</button>` : "";
-  if (!pics.length) return isOwner() ? `<div class="banner empty-bn"><span>Add up to ${MAX_BANNERS} photos for the home page slider</span>${manage}</div>` : "";
+  if (!pics.length) return isOwner() ? `<div class="banner empty-bn"><span>Add up to ${MAX_BANNERS} photos for the home page slider · best size ${BANNER_W}×${BANNER_H} px</span>${manage}</div>` : "";
   return `<div class="banner" id="banner"><div class="bn-track">${pics.map((s) => `<div class="bn-slide"><img src="${s}" alt="" draggable="false"></div>`).join("")}</div>
     ${pics.length > 1 ? `<div class="bn-dots">${pics.map((_, i) => `<i data-dot="${i}"></i>`).join("")}</div>` : ""}${manage}</div>`;
 }
@@ -297,20 +302,23 @@ function startBannerTimer() {
 }
 startBannerTimer();
 
-function readImage(file, max, done) {
+// Banner is shown at 8:3 (same as CSS aspect-ratio 16/6). Crop-to-fill to exactly BANNER_W x BANNER_H
+// so the saved image looks the same as the preview and is sharp on large screens.
+const BANNER_W = 1600, BANNER_H = 600;
+function readImage(file, done) {
   const img = new Image();
   img.onload = () => {
-    const k = max / Math.max(img.width, img.height, max), cv = document.createElement("canvas");
-    cv.width = img.width * k; cv.height = img.height * k;
-    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-    URL.revokeObjectURL(img.src); done(cv.toDataURL("image/jpeg", 0.75));
+    const cv = document.createElement("canvas"); cv.width = BANNER_W; cv.height = BANNER_H;
+    const k = Math.max(BANNER_W / img.width, BANNER_H / img.height), w = img.width * k, h = img.height * k;
+    cv.getContext("2d").drawImage(img, (BANNER_W - w) / 2, (BANNER_H - h) / 2, w, h);
+    URL.revokeObjectURL(img.src); done(cv.toDataURL("image/jpeg", 0.8));
   };
   img.src = URL.createObjectURL(file);
 }
 
 function bannerForm(t) {
   const pics = Array.from({ length: MAX_BANNERS }, (_, i) => (t.banners || [])[i] || "");
-  openModal(`<h2>Home page photos</h2><small class="hint">Up to ${MAX_BANNERS} photos. They slide automatically on the Squad page.</small>
+  openModal(`<h2>Home page photos</h2><small class="hint">Up to ${MAX_BANNERS} photos. They slide automatically on the Squad page.<br><b>Best size: ${BANNER_W} × ${BANNER_H} px (wide, 8:3)</b>. Other sizes are centre-cropped to fit, so keep faces and text in the middle.</small>
     ${pics.map((_, i) => `<div class="upl"><div class="bn-prev" id="bp${i}"></div>
       <div><button type="button" class="ghost sm" data-pick="${i}">Choose photo ${i + 1}</button> <button type="button" class="ghost sm" data-rm="${i}">Remove</button></div>
       <input type="file" accept="image/*" data-file="${i}" hidden></div>`).join("")}`,
@@ -320,7 +328,7 @@ function bannerForm(t) {
   m.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => m.querySelector(`[data-file="${b.dataset.pick}"]`).click()));
   m.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { pics[+b.dataset.rm] = ""; show(); }));
   m.querySelectorAll("[data-file]").forEach((f) => (f.onchange = (e) => {
-    const file = e.target.files[0]; if (file) readImage(file, 900, (url) => { pics[+f.dataset.file] = url; show(); });
+    const file = e.target.files[0]; if (file) readImage(file, (url) => { pics[+f.dataset.file] = url; show(); });
   }));
   show();
 }
@@ -348,7 +356,7 @@ function drawTeamSheet(t) {
   c.font = `500 26px ${F}`; c.fillStyle = "rgba(255,255,255,.88)";
   const cap = captainOf(t);
   c.fillText(`Owner: ${t.owner}${cap ? `   ·   Captain: ${cap.name}` : ""}`, pad, 135);
-  c.fillText(`${squadOf(t.id).length} players   ·   Playing ${xiOf(t.id).length}/${maxXI(t)}   ·   Spent ${money(spent(t.id))} of ${money(t.purse)}`, pad, 170);
+  c.fillText(`${squadOf(t.id).length} players   ·   Playing ${xiOf(t.id).length}/${maxXI(t)}   ·   Spent ${num(spent(t.id))} of ${full(t.purse)}`, pad, 170);
   let y = head;
   groups.forEach(([label, list]) => {
     c.fillStyle = "#8a8aa3"; c.font = `700 22px ${F}`; c.fillText(label.toUpperCase(), pad, y);
